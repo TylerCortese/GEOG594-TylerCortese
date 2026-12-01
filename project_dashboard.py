@@ -3,20 +3,28 @@ import shutil, zipfile
 from pathlib import Path
 
 _here = Path(__file__).resolve().parent
-(_here / "data" / "processed").mkdir(parents=True, exist_ok=True)
-(_here / "data" / "geospatial").mkdir(parents=True, exist_ok=True)
-for _f in _here.glob("*.geojson"):
-    if not (_here / "data" / "geospatial" / _f.name).exists():
-        shutil.copy2(_f, _here / "data" / "geospatial" / _f.name)
-if (_here / "san_diego_categorized_anomalies.csv").exists() and not (_here / "data" / "processed" / "san_diego_categorized_anomalies.csv").exists():
-    shutil.copy2(_here / "san_diego_categorized_anomalies.csv", _here / "data" / "processed" / "san_diego_categorized_anomalies.csv")
-if (_here / "san_diego_30min_features_slim.zip").exists():
-    with zipfile.ZipFile(_here / "san_diego_30min_features_slim.zip") as _zf:
-        _raw = _zf.read(_zf.namelist()[0])
-        for _target in ("san_diego_30min_features_weather.csv", "san_diego_30min_features.csv"):
-            _out = _here / "data" / "processed" / _target
-            if not _out.exists():
-                _out.write_bytes(_raw)
+for _base in (_here, _here.parent.parent):
+    try:
+        (_base / "data" / "processed").mkdir(parents=True, exist_ok=True)
+        (_base / "data" / "geospatial").mkdir(parents=True, exist_ok=True)
+        for _f in _here.glob("*.geojson"):
+            _dst = _base / "data" / "geospatial" / _f.name
+            if not _dst.exists():
+                shutil.copy2(_f, _dst)
+        if (_here / "san_diego_categorized_anomalies.csv").exists():
+            _dst = _base / "data" / "processed" / "san_diego_categorized_anomalies.csv"
+            if not _dst.exists():
+                shutil.copy2(_here / "san_diego_categorized_anomalies.csv", _dst)
+        if (_here / "san_diego_30min_features_slim.zip").exists():
+            with zipfile.ZipFile(_here / "san_diego_30min_features_slim.zip") as _zf:
+                _raw = _zf.read(_zf.namelist()[0])
+                for _target in ("san_diego_30min_features_weather.csv", "san_diego_30min_features.csv"):
+                    _out = _base / "data" / "processed" / _target
+                    if not _out.exists():
+                        _out.write_bytes(_raw)
+    except Exception:
+        pass
+
 
 #fixes file path needed
 import shutil
