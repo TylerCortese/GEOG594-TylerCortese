@@ -1,3 +1,21 @@
+#fixes file path needed
+import shutil
+from pathlib import Path
+
+_here = Path(__file__).resolve().parent
+(_here / "data" / "processed").mkdir(parents=True, exist_ok=True)
+(_here / "data" / "geospatial").mkdir(parents=True, exist_ok=True)
+for _f in _here.glob("*.geojson"):
+    if not (_here / "data" / "geospatial" / _f.name).exists():
+        shutil.copy2(_f, _here / "data" / "geospatial" / _f.name)
+if (_here / "san_diego_categorized_anomalies.csv").exists() and not (_here / "data" / "processed" / "san_diego_categorized_anomalies.csv").exists():
+    shutil.copy2(_here / "san_diego_categorized_anomalies.csv", _here / "data" / "processed" / "san_diego_categorized_anomalies.csv")
+if (_here / "san_diego_30min_features_slim.zip").exists() and not (_here / "data" / "processed" / "san_diego_30min_features.csv").exists():
+    import zipfile
+    with zipfile.ZipFile(_here / "san_diego_30min_features_slim.zip") as _zf:
+        (_here / "data" / "processed" / "san_diego_30min_features.csv").write_bytes(_zf.read(_zf.namelist()[0]))
+
+
 # Path locates project data files reliably. json reads the GeoJSON overlay files.
 from pathlib import Path
 import json
